@@ -2797,6 +2797,16 @@ function speakVocabulary(text,kind){
  const phrase=String(text||'').trim();if(!phrase)return;
  speechSequence++;const token=speechSequence;
  cancelWordAudio();
+ // Prefer a real recorded pronunciation when it has already been prefetched.
+ // Some browser TTS engines report onend even when they output no audible sound.
+ if(kind==='word'){
+   const recording=recordingCache.get(phrase.toLowerCase());
+   if(recording?.state==='ready'&&recording.files.length){
+     notifyWordAudio('準備播放真人字典錄音…');
+     dictionaryWordFallback(phrase,token);
+     return;
+   }
+ }
  const fallback=(reason)=>{
    if(token!==speechSequence)return;
    clearSpeechWatchdogs();
@@ -2825,7 +2835,7 @@ function speakVocabulary(text,kind){
        if(token===speechSequence&&!finished){notifyWordAudio('語音朗讀沒有收到完成回報；若沒聽到聲音，請檢查瀏覽器語音設定。');}
      },Math.max(6000,Math.min(30000,phrase.length*240)));
    };
-   u.onend=()=>{if(token!==speechSequence)return;finished=true;clearSpeechWatchdogs();currentUtterance=null;notifyWordAudio('✓ '+(kind==='word'?'單字':'例句')+'朗讀完成')};
+   u.onend=()=>{if(token!==speechSequence)return;finished=true;clearSpeechWatchdogs();currentUtterance=null;notifyWordAudio('語音引擎已結束'+(kind==='word'?'單字':'例句')+'朗讀（若沒有聽到聲音，請檢查裝置與瀏覽器音效；此訊息不代表喇叭已成功播放）')};
    u.onerror=e=>{if(token===speechSequence&&!finished){finished=true;fallback('英文語音發生錯誤'+(e?.error?'（'+e.error+'）':''))}};
    notifyWordAudio('準備英文朗讀…');
    // No delayed speak: preserve user activation on mobile.
