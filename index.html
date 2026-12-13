@@ -2823,14 +2823,17 @@ function speakVocabulary(text,kind){
    const synth=window.speechSynthesis;
    const voice=findEnglishVoice();
    const u=new SpeechSynthesisUtterance(phrase);
-   u.lang='en-US';u.rate=.92;u.pitch=1;u.volume=1;
-   if(voice)u.voice=voice;
+   const isIPhoneSafari=/iP(hone|od|ad)/.test(navigator.userAgent)&&/Safari/.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+   u.lang='en-US';u.rate=isIPhoneSafari?1:.92;u.pitch=1;u.volume=1;
+   // iOS Safari can silently complete utterances if a stale voice object is forced.
+   // Let its built-in en-US voice resolve automatically for this device.
+   if(voice&&!isIPhoneSafari)u.voice=voice;
    currentUtterance=u;
    let began=false,finished=false;
    u.onstart=()=>{
      if(token!==speechSequence)return;
      began=true;clearTimeout(speechWatchdog);speechWatchdog=null;
-     notifyWordAudio('🔊 正在朗讀'+(kind==='word'?'單字':'例句')+'（'+(voice?.name||'英文語音')+'）');
+     notifyWordAudio('🔊 語音引擎正在朗讀'+(kind==='word'?'單字':'例句')+'（'+(isIPhoneSafari?'iPhone Safari 自動英文語音':(voice?.name||'英文語音'))+'；若無聲，請檢查靜音模式與媒體音量）');
      speechEndWatchdog=setTimeout(()=>{
        if(token===speechSequence&&!finished){notifyWordAudio('語音朗讀沒有收到完成回報；若沒聽到聲音，請檢查瀏覽器語音設定。');}
      },Math.max(6000,Math.min(30000,phrase.length*240)));
