@@ -5,8 +5,9 @@
 <body><main><h1>🔊 Casa Marina｜iPhone 聲音診斷</h1><p>請用 Safari 開啟這頁，關閉藍牙耳機、提高媒體音量，逐一按下三個按鈕。每次都請自己確認「有沒有真的聽到」，因為瀏覽器的成功事件不保證喇叭有聲音。</p>
 <section><h2>① 測試基本音效</h2><p>播放一小段由網頁即時產生的測試音，不使用任何外部伺服器。</p><button id="beep">播放測試音</button><output id="beep-state">尚未測試</output></section>
 <section><h2>② 測試真人單字錄音</h2><p>透過 Free Dictionary API 取得 hello 的真人錄音；需要網路。若錄音載入失敗，會顯示錯誤。</p><button id="dictionary" disabled>正在取得錄音…</button><output id="dictionary-state">準備中</output></section>
+<section><h2>②B 測試直接播放 MP3</h2><p>這項測試不經過字典 API，直接播放外部 MP3。可以幫我們分辨是 API 連線失敗，還是 Safari 無法播放遠端音檔。</p><button id="mp3">播放 MP3 測試音（恐龍聲）</button><output id="mp3-state">尚未測試</output><p class="note">音檔來源：MDN 公開示範素材。</p></section>
 <section><h2>③ 測試 Safari 英文語音</h2><p>讓 Safari 用內建英文語音朗讀 “Hello. Welcome to Casa Marina.”。</p><button id="tts">播放英文例句</button><output id="tts-state">尚未測試</output></section>
-<section><h2>④ 請記下測試結果</h2><p>請回報「① 有／無聲、② 有／無聲、③ 有／無聲」，若顯示任何錯誤訊息也一起告訴我。這頁不會存取你的 Supabase 資料。</p><small id="info"></small></section></main>
+<section><h2>④ 請記下測試結果</h2><p>請回報「① 有／無聲、② 字典 API 錯誤文字、②B 有／無聲、③ 有／無聲」，若顯示任何錯誤訊息也一起告訴我。這頁不會存取你的 Supabase 資料。</p><small id="info"></small></section></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -30,6 +31,7 @@ fetch('https://api.dictionaryapi.dev/api/v2/entries/en/hello').then(r=>{if(!r.ok
  if(!recording)throw Error('找不到音檔');$('dictionary').disabled=false;$('dictionary').textContent='播放 hello 真人錄音';$('dictionary-state').textContent='錄音已取得，請按按鈕測試';
 }).catch(e=>{$('dictionary').textContent='錄音無法取得';$('dictionary-state').textContent='取得錄音失敗：'+e.message});
 $('dictionary').onclick=()=>{const a=new Audio(recording);$('dictionary-state').textContent='嘗試播放中…';a.onplaying=()=>$('dictionary-state').textContent='音檔開始播放。你有聽到 hello 嗎？';a.onended=()=>$('dictionary-state').textContent='音檔播放流程結束。請依實際聲音回報。';a.onerror=()=>$('dictionary-state').textContent='音檔播放錯誤';a.play().catch(e=>$('dictionary-state').textContent='播放失敗：'+e.message)};
+$('mp3').onclick=()=>{const a=new Audio('https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3');$('mp3-state').textContent='嘗試播放外部 MP3…';a.onplaying=()=>$('mp3-state').textContent='MP3 播放器開始，請確認是否有聽到恐龍聲。';a.onended=()=>$('mp3-state').textContent='MP3 播放結束，請依實際聲音回報。';a.onerror=()=>$('mp3-state').textContent='外部 MP3 播放失敗（媒體錯誤代碼 '+(a.error?.code||'?')+'）';a.play().catch(e=>$('mp3-state').textContent='外部 MP3 被拒絕：'+e.message)};
 let utterance=null;
 $('tts').onclick=()=>{
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){$('tts-state').textContent='不支援語音合成';return}
