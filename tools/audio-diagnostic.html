@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casa Marina｜iPhone 聲音診斷</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;background:#f3f6f4;color:#28495a;margin:0;padding:20px}main{max-width:600px;margin:auto}h1{font-size:1.4rem}section{background:white;border-radius:16px;margin:14px 0;padding:18px;box-shadow:0 2px 12px #17354c0a}button{font-size:1rem;border:0;border-radius:12px;background:#236b86;color:white;padding:14px;width:100%;min-height:48px}button:disabled{opacity:.5}p{line-height:1.6}small,.note{color:#526a73}output{display:block;background:#edf5f5;border-radius:8px;padding:10px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}code{font-size:.83rem}a{color:#176e89}</style></head>
+<body><main><h1>🔊 Casa Marina｜iPhone 聲音診斷</h1><p>請用 Safari 開啟這頁，關閉藍牙耳機、提高媒體音量，逐一按下三個按鈕。每次都請自己確認「有沒有真的聽到」，因為瀏覽器的成功事件不保證喇叭有聲音。</p>
+<section><h2>① 測試基本音效</h2><p>播放一小段由網頁即時產生的測試音，不使用任何外部伺服器。</p><button id="beep">播放測試音</button><output id="beep-state">尚未測試</output></section>
+<section><h2>② 測試真人單字錄音</h2><p>透過 Free Dictionary API 取得 hello 的真人錄音；需要網路。若錄音載入失敗，會顯示錯誤。</p><button id="dictionary" disabled>正在取得錄音…</button><output id="dictionary-state">準備中</output></section>
+<section><h2>③ 測試 Safari 英文語音</h2><p>讓 Safari 用內建英文語音朗讀 “Hello. Welcome to Casa Marina.”。</p><button id="tts">播放英文例句</button><output id="tts-state">尚未測試</output></section>
+<section><h2>④ 請記下測試結果</h2><p>請回報「① 有／無聲、② 有／無聲、③ 有／無聲」，若顯示任何錯誤訊息也一起告訴我。這頁不會存取你的 Supabase 資料。</p><small id="info"></small></section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+$('info').textContent='裝置：'+navigator.userAgent;
+function toneWav(){
+ const sampleRate=22050, duration=0.6, samples=Math.floor(sampleRate*duration), bytes=new Uint8Array(44+samples*2),v=new DataView(bytes.buffer);
+ const txt=(p,t)=>{for(let i=0;i<t.length;i++)bytes[p+i]=t.charCodeAt(i)};
+ txt(0,'RIFF');v.setUint32(4,36+samples*2,true);txt(8,'WAVE');txt(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sampleRate,true);v.setUint32(28,sampleRate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);txt(36,'data');v.setUint32(40,samples*2,true);
+ for(let i=0;i<samples;i++){const t=i/sampleRate, fade=Math.min(1,t*20,(duration-t)*20);v.setInt16(44+i*2,Math.round(Math.sin(2*Math.PI*660*t)*0.55*fade*32767),true)}
+ let binary='';for(let i=0;i<bytes.length;i+=4096)binary+=String.fromCharCode(...bytes.slice(i,i+4096));
+ return 'data:audio/wav;base64,'+btoa(binary)
+}
+let wav;
+$('beep').onclick=()=>{
+ try{if(!wav)wav=toneWav();const audio=new Audio(wav);$('beep-state').textContent='嘗試播放中…';audio.onplaying=()=>$('beep-state').textContent='播放器開始運作。你有聽到測試音嗎？';audio.onended=()=>$('beep-state').textContent='播放器已結束。請依實際聽到的聲音回報。';audio.onerror=()=>$('beep-state').textContent='音檔載入錯誤';audio.play().catch(e=>$('beep-state').textContent='播放被拒絕：'+e.message)}catch(e){$('beep-state').textContent='錯誤：'+e.message}
+};
+let recording='';
+fetch('https://api.dictionaryapi.dev/api/v2/entries/en/hello').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(rows=>{
+ const urls=rows.flatMap(x=>x.phonetics||[]).map(p=>p.audio).filter(Boolean).map(x=>x.startsWith('//')?'https:'+x:x).filter(x=>x.startsWith('https://'));
+ recording=urls.find(x=>/us/i.test(x))||urls[0]||'';
+ if(!recording)throw Error('找不到音檔');$('dictionary').disabled=false;$('dictionary').textContent='播放 hello 真人錄音';$('dictionary-state').textContent='錄音已取得，請按按鈕測試';
+}).catch(e=>{$('dictionary').textContent='錄音無法取得';$('dictionary-state').textContent='取得錄音失敗：'+e.message});
+$('dictionary').onclick=()=>{const a=new Audio(recording);$('dictionary-state').textContent='嘗試播放中…';a.onplaying=()=>$('dictionary-state').textContent='音檔開始播放。你有聽到 hello 嗎？';a.onended=()=>$('dictionary-state').textContent='音檔播放流程結束。請依實際聲音回報。';a.onerror=()=>$('dictionary-state').textContent='音檔播放錯誤';a.play().catch(e=>$('dictionary-state').textContent='播放失敗：'+e.message)};
+let utterance=null;
+$('tts').onclick=()=>{
+ if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){$('tts-state').textContent='不支援語音合成';return}
+ try{speechSynthesis.cancel();utterance=new SpeechSynthesisUtterance('Hello. Welcome to Casa Marina.');utterance.lang='en-US';utterance.rate=1;utterance.volume=1;
+ utterance.onstart=()=>$('tts-state').textContent='語音引擎開始（不代表一定有聲音）。';utterance.onend=()=>$('tts-state').textContent='語音引擎結束。請依實際聽到的聲音回報。';utterance.onerror=e=>$('tts-state').textContent='語音引擎錯誤：'+(e.error||'未知');
+ $('tts-state').textContent='已送出朗讀要求…';speechSynthesis.speak(utterance);if(speechSynthesis.paused)speechSynthesis.resume()
+ }catch(e){$('tts-state').textContent='朗讀失敗：'+e.message}
+};
+</script></body></html>
