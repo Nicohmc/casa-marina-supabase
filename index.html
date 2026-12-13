@@ -8,6 +8,7 @@
   <base target="_blank" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#F7F0E6" />
+  <meta name="casa-version" content="v14.3">
   <title>願每一天，都有一點海的自由。｜Casa Marina</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1956,6 +1957,8 @@ transform:rotate(var(--am-book-tilt,0deg));transform-origin:center bottom;cursor
   #cm-books .am14-status{padding:0 calc(20*var(--u))}
 }
 
+/* v14.3 version badge: shows which release the browser is running */
+#cm-version-badge{position:fixed;left:10px;bottom:max(8px,env(safe-area-inset-bottom));z-index:200001;pointer-events:none;font:600 9px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#4d6f74;background:rgba(255,250,242,.7);border:1px solid rgba(190,170,140,.6);border-radius:99px;padding:2px 7px;opacity:.75}
 /* v14.1 Marginalia title, editable category chips, category manager */
 #cm-books .am14-title{font-family:"Cormorant Garamond","Noto Serif TC",Georgia,serif;letter-spacing:.01em}
 #cm-books .am14-title-main{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-weight:700;font-size:34px;line-height:1;color:#5A3019;letter-spacing:.01em;text-shadow:0 1px 0 rgba(255,250,235,.8)}
@@ -2795,25 +2798,44 @@ function dictionaryWordFallback(word,token){
   setTimeout(()=>{if(token===speechSequence&&!started)notifyWordAudio('字典音檔尚未開始播放，請檢查網路或音量。')},4000);
  }catch(e){notifyWordAudio('無法播放字典錄音：'+(e.message||'未知原因'))}
 }
-function speakVocabulary(text,kind){
- const phrase=String(text||'').trim();if(!phrase)return;
- speechSequence++;const token=speechSequence;
- cancelWordAudio();
- const fallback=(reason)=>{
-   if(token!==speechSequence)return;
-   clearSpeechWatchdogs();
-   if(kind==='word'){
-     try{window.speechSynthesis?.cancel()}catch(e){}
-     notifyWordAudio(reason+'，正在嘗試真人字典錄音…');
-     dictionaryWordFallback(phrase,token);
-   }else notifyWordAudio(reason+'。這台裝置的瀏覽器未能啟動例句朗讀，請確認已安裝英文語音。');
- };
+/* v14.3: mobile-safe pronunciation.
+   - Words: if the human dictionary recording is already prefetched, play it
+     straight inside the tap (works on iPhone even with the silent switch on,
+     and keeps the user gesture that iOS/Android require for audio).
+   - Otherwise / for sentences: device speech. Only cancel() when something is
+     actually speaking (cancel()+speak() back to back silently drops the new
+     utterance on Chrome Android and some iOS versions), and on phones let the
+     system pick the English voice instead of forcing one that may not be
+     downloaded. */
+const IS_TOUCH_DEVICE=(()=>{try{return matchMedia('(pointer:coarse)').matches||/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)}catch(e){return false}})();
+function readyRecording(word){
+ const entry=recordingCache.get(String(word||'').trim().toLowerCase());
+ if(entry?.state!=='ready')return '';
+ return entry.files.find(x=>/[_-](?:us|en-us)[_.\/-]/i.test(x))||entry.files[0]||'';
+}
+function playRecordingNow(word,src,token,onFail){
+ try{
+  const audio=new Audio(src);audio.preload='auto';audio.setAttribute('playsinline','');activeWordAudio=audio;
+  let started=false,failed=false;
+  const fail=reason=>{if(failed||started||token!==speechSequence)return;failed=true;if(activeWordAudio===audio)activeWordAudio=null;onFail(reason)};
+  audio.onplaying=()=>{if(token!==speechSequence)return;started=true;notifyWordAudio('🔊 正在播放字典錄音：'+word)};
+  audio.onended=()=>{if(token===speechSequence)notifyWordAudio('✓ 單字錄音播放完成：'+word);if(activeWordAudio===audio)activeWordAudio=null};
+  audio.onerror=()=>fail('字典錄音無法播放');
+  const p=audio.play();
+  if(p&&p.catch)p.catch(()=>fail('字典錄音被瀏覽器阻擋'));
+  setTimeout(()=>fail('字典錄音沒有開始播放'),2500);
+  notifyWordAudio('準備播放字典錄音…');
+  return true;
+ }catch(e){return false}
+}
+function speakWithDevice(phrase,kind,token,fallback){
  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){
    fallback('瀏覽器不支援語音合成');return;
  }
  try{
    const synth=window.speechSynthesis;
-   const voice=findEnglishVoice();
+   if(synth.speaking||synth.pending){try{synth.cancel()}catch(e){}}
+   const voice=IS_TOUCH_DEVICE?null:findEnglishVoice();
    const u=new SpeechSynthesisUtterance(phrase);
    u.lang='en-US';u.rate=.92;u.pitch=1;u.volume=1;
    if(voice)u.voice=voice;
@@ -2822,21 +2844,44 @@ function speakVocabulary(text,kind){
    u.onstart=()=>{
      if(token!==speechSequence)return;
      began=true;clearTimeout(speechWatchdog);speechWatchdog=null;
-     notifyWordAudio('🔊 正在朗讀'+(kind==='word'?'單字':'例句')+'（'+(voice?.name||'英文語音')+'）');
+     notifyWordAudio('🔊 正在朗讀'+(kind==='word'?'單字':'例句')+'（'+(voice?.name||'裝置英文語音')+'）'+(IS_TOUCH_DEVICE?'・沒聲音請關閉手機靜音並調高音量':''));
      speechEndWatchdog=setTimeout(()=>{
-       if(token===speechSequence&&!finished){notifyWordAudio('語音朗讀沒有收到完成回報；若沒聽到聲音，請檢查瀏覽器語音設定。');}
+       if(token===speechSequence&&!finished){notifyWordAudio('語音朗讀沒有收到完成回報；若沒聽到聲音，請檢查靜音開關與音量。');}
      },Math.max(6000,Math.min(30000,phrase.length*240)));
    };
-   u.onend=()=>{if(token!==speechSequence)return;finished=true;clearSpeechWatchdogs();currentUtterance=null;notifyWordAudio('✓ '+(kind==='word'?'單字':'例句')+'朗讀完成')};
+   u.onend=()=>{if(token!==speechSequence)return;finished=true;clearSpeechWatchdogs();currentUtterance=null;notifyWordAudio('✓ '+(kind==='word'?'單字':'例句')+'朗讀完成'+(IS_TOUCH_DEVICE?'（沒聽到聲音的話，請關閉手機靜音模式）':''))};
    u.onerror=e=>{if(token===speechSequence&&!finished){finished=true;fallback('英文語音發生錯誤'+(e?.error?'（'+e.error+'）':''))}};
    notifyWordAudio('準備英文朗讀…');
-   // No delayed speak: preserve user activation on mobile.
+   // Speak synchronously inside the tap: a delayed speak loses user activation on phones.
    synth.speak(u);
    if(synth.paused)synth.resume();
    speechWatchdog=setTimeout(()=>{
      if(token===speechSequence&&!began&&!finished){finished=true;fallback('英文語音未啟動')}
    },3400);
  }catch(e){fallback('英文語音無法啟動')}
+}
+function speakVocabulary(text,kind){
+ const phrase=String(text||'').trim();if(!phrase)return;
+ speechSequence++;const token=speechSequence;
+ clearSpeechWatchdogs();
+ if(activeWordAudio){try{activeWordAudio.pause()}catch(e){}activeWordAudio=null}
+ const fallback=(reason)=>{
+   if(token!==speechSequence)return;
+   clearSpeechWatchdogs();
+   if(kind==='word'){
+     try{window.speechSynthesis?.cancel()}catch(e){}
+     notifyWordAudio(reason+'，正在嘗試真人字典錄音…');
+     dictionaryWordFallback(phrase,token);
+   }else notifyWordAudio(reason+'。這台裝置的瀏覽器未能啟動例句朗讀，請確認手機沒有開靜音、並已安裝英文語音。');
+ };
+ if(kind==='word'){
+   const src=readyRecording(phrase);
+   if(src){
+     try{if(window.speechSynthesis?.speaking||window.speechSynthesis?.pending)window.speechSynthesis.cancel()}catch(e){}
+     if(playRecordingNow(phrase,src,token,reason=>{notifyWordAudio(reason+'，改用裝置語音…');speakWithDevice(phrase,kind,token,r=>{if(token===speechSequence)notifyWordAudio(r+'。請檢查音量與靜音開關。')})}))return;
+   }else prefetchDictionaryWord(phrase);
+ }
+ speakWithDevice(phrase,kind,token,fallback);
 }
 function prefetchTodayPronunciations(){
  const ids=extras?.dailyWordIds||[];
@@ -3829,5 +3874,7 @@ requestAnimationFrame(()=>setTimeout(poll,180));
 })();
 </script>
 
+<div id="cm-version-badge" aria-label="網站版本 v14.3" title="Casa Marina v14.3 · 2026-12-14">v14.3</div>
+<script>window.CASA_VERSION="v14.3";console.info("Casa Marina v14.3");</script>
 </body>
 </html>
