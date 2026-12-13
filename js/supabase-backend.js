@@ -45,6 +45,19 @@ async function boot(){loginScreen();try{
  }catch(err){bootError=err.message;say('初始化失敗：'+err.message+'。請檢查 config 檔案、Live Server 與網路。',true);console.error(err)}}
 async function ready(){if(bootError)throw Error(bootError);await readyPromise;if(bootError)throw Error(bootError);if(!client||!user)throw Error('尚未登入 Supabase');return client}
 function check(x){if(x.error)throw Error(x.error.message);return x.data}
+// v14.2: read EVERY row in pages of 1000. A single .limit(1000) silently drops
+// newer rows once a table grows (habit logs, word progress, ...).
+// Each query needs a stable, unique order so pages never overlap or skip rows.
+const PAGE_SIZE=1000,MAX_ROWS=100000;
+async function fetchAll(makeQuery,label){
+ const out=[];
+ for(let from=0;;from+=PAGE_SIZE){
+  const rows=check(await makeQuery().range(from,from+PAGE_SIZE-1))||[];
+  out.push(...rows);
+  if(rows.length<PAGE_SIZE)return out;
+  if(out.length>=MAX_ROWS)throw Error(label+' 資料超過 '+MAX_ROWS+' 筆，已停止讀取以保護瀏覽器');
+ }
+}
 function defaultVal(x){return x==null?'':x}
 function bool(x){return x===true||x===1||String(x).toLowerCase()==='true'}
 // Google Sheets exports date-only cells as midnight timestamps. Keep dates as
@@ -83,8 +96,8 @@ function dailyWordSelection(collections){
 
 function mapBook(x){return {id:x.id,title:x.title,category:x.category,createdAt:Number(x.created_at)||0,deletedAt:x.deleted_at||'',completed:!!x.completed,completedDate:x.completed_date||'',author:x.author||'',publisher:x.publisher||'',_version:x.updated_at||''}}
 function mapCategory(x){return {id:x.id,name:x.name,color:x.color,createdAt:Number(x.created_at)||0,deletedAt:x.deleted_at||'',_version:x.updated_at||''}}
-async function books(){const sb=await ready();return check(await sb.from('cm_books').select('*').order('created_at',{ascending:true}).limit(1000)).map(mapBook)}
-async function bookCategories(){const sb=await ready();return check(await sb.from('cm_book_categories').select('*').limit(1000)).map(mapCategory)}
+async function books(){const sb=await ready();return (await fetchAll(()=>sb.from('cm_books').select('*').order('created_at',{ascending:true}).order('id',{ascending:true}),'書籍')).map(mapBook)}
+async function bookCategories(){const sb=await ready();return (await fetchAll(()=>sb.from('cm_book_categories').select('*').order('id',{ascending:true}),'書籍類別')).map(mapCategory)}
 async function writeBook(sheet,item,op,expected){const sb=await ready();const existing=sheet==='Books';const table=existing?'cm_books':'cm_book_categories';
  let current=check(await sb.from(table).select('*').eq('id',item.id).maybeSingle());let version=String(current?.updated_at||'');
  if(version!==String(expected||''))throw Error('VERSION_CONFLICT：雲端已有其他修改，請重新載入並確認');
@@ -100,7 +113,7 @@ async function writeBook(sheet,item,op,expected){const sb=await ready();const ex
  const rows=check(result);if(rows.length!==1)throw Error('VERSION_CONFLICT');return mapCategory(rows[0]);
 }
 const coreSheetMap={Projects:'projects',Todos:'todos',Events:'events',QuickLinks:'quickLinks'};
-async function legacy(){const sb=await ready();return check(await sb.from('cm_legacy_import').select('sheet_name,source_id,payload').limit(1000))}
+async function legacy(){const sb=await ready();return fetchAll(()=>sb.from('cm_legacy_import').select('sheet_name,source_id,payload').order('sheet_name',{ascending:true}).order('source_id',{ascending:true}),'歷史資料')}
 function legacyDashboard(rows){const data={projects:[],todos:[],events:[],quickLinks:[]};for(const row of rows){const key=coreSheetMap[row.sheet_name];if(key&&row.payload&&row.payload.id)data[key].push(row.payload)}return data}
 async function getDashboard(){const sb=await ready();const rows=check(await sb.from('cm_dashboard_state').select('*').eq('user_id',user.id).maybeSingle());
  if(rows)return {revision:rows.revision,data:rows.data,updatedAt:rows.updated_at};
@@ -108,7 +121,7 @@ async function getDashboard(){const sb=await ready();const rows=check(await sb.f
 }
 async function saveDashboard(arg){const sb=await ready();const r=check(await sb.rpc('cm_save_dashboard',{p_expected_revision:Number(arg.revision)||0,p_data:arg.data}));if(!r||r.length!==1)throw Error('儲存未獲確認');return {revision:r[0].revision,updatedAt:r[0].updated_at}}
 async function readExtras(){const sb=await ready();const [old, live, b,cat]=await Promise.all([
- legacy(),check(await sb.from('cm_live_records').select('sheet_name,source_id,payload,version').limit(1000)),books(),bookCategories()
+ legacy(),fetchAll(()=>sb.from('cm_live_records').select('sheet_name,source_id,payload,version').order('sheet_name',{ascending:true}).order('source_id',{ascending:true}),'雲端紀錄'),books(),bookCategories()
 ]);
  const collections={};for(const sheet of categories)collections[sheet]=[];
  const maps={};for(const sheet of categories)maps[sheet]=new Map();

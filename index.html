@@ -2040,7 +2040,7 @@ transform:rotate(var(--am-book-tilt,0deg));transform-origin:center bottom;cursor
       <button class="mobile-jump" type="button" data-jump="links">↗ 捷徑</button>
       <button class="mobile-jump" type="button" data-open-library>✦ My WEB</button>
       <button class="mobile-jump" type="button" data-v9-jump="v9-countdowns">♡ 倒數</button><button class="mobile-jump" type="button" data-v9-jump="v9-words">📖 拾字</button><button class="mobile-jump" type="button" data-v9-jump="cm-books">📚 書架</button><button class="mobile-jump" type="button" data-v9-jump="v9-ideas">💡 靈感</button><button class="mobile-jump" type="button" data-v9-jump="v9-garden">🌱 習慣</button>
-      <button class="mobile-jump" type="button" data-open-storage>▤ 試算表</button>
+      <button class="mobile-jump" type="button" data-open-storage>▤ 資料管理</button>
     </nav>
     <div class="casa-unified-layout" aria-label="Casa Marina 生活儀表板">
     <main class="dashboard" aria-label="個人數位指揮中心">
@@ -2114,7 +2114,7 @@ transform:rotate(var(--am-book-tilt,0deg));transform-origin:center bottom;cursor
     <div class="cm-money-summary"><div><small>尚未入帳總額</small><div class="cm-money-total" id="cm-money-home-total">NT$ 0</div></div><small id="cm-money-home-count">0 筆待收</small></div>
     <button type="button" id="cm-money-open" class="cm-money-open">↗ 打開待收款紀錄</button>
   </section>
-  <section class="v9-card v9-garden" id="v9-garden"><div class="overline">11 / LITTLE THINGS GROW</div><h2>小小習慣花園 🌱</h2><p class="muted">每天澆一點水，生活就會慢慢開花。習慣名稱可以直接在 Habits 工作表修改。</p>
+  <section class="v9-card v9-garden" id="v9-garden"><div class="overline">11 / LITTLE THINGS GROW</div><h2>小小習慣花園 🌱</h2><p class="muted">每天澆一點水，生活就會慢慢開花。習慣資料存放在 Supabase（Habits）。</p>
     <div id="v9-habit-list" class="v9-stack"></div><p class="muted" id="v9-habit-progress"></p></section>
 </section>
     </div>
@@ -2136,7 +2136,7 @@ transform:rotate(var(--am-book-tilt,0deg));transform-origin:center bottom;cursor
 
 <div class="overlay" id="cm-book-editor-overlay" hidden><section class="modal modal-small cm-book-modal" role="dialog" aria-modal="true" aria-labelledby="cm-book-editor-title"><div class="modal-header"><div class="modal-headline"><div><div class="modal-kicker">MARGINALIA · INK IN MY VEINS</div><h2 class="modal-title" id="cm-book-editor-title">新增想看的書</h2><p class="modal-description">寫下書名與類別，它就會站上 Marginalia 書架。</p></div><button class="modal-close" data-close-modal aria-label="關閉新增書籍視窗">✕</button></div></div><div class="modal-main"><form id="cm-book-form" class="simple-form"><input type="hidden" id="cm-book-id"><div class="field-grid"><div class="field wide"><label for="cm-book-title">書名 *</label><input id="cm-book-title" maxlength="120" required placeholder="例如：原子習慣"></div><div class="field wide"><label for="cm-book-category">書籍類別</label><div class="cm-category-select-row"><span id="cm-category-selected-dot" class="cm-category-selected-dot" aria-hidden="true"></span><select id="cm-book-category"><option value="">未分類</option><option value="__new__">＋ 新增類別並選顏色…</option></select></div><p class="cm-category-help">同一個類別會使用相同書背顏色，並同步到所有裝置。類別名稱與顏色可在書架下方「✎ 管理類別」修改。</p></div><div id="cm-book-new-category" class="field wide cm-book-new-category" hidden><div class="cm-new-category-heading">建立新的書籍類別</div><div class="cm-new-category-fields"><label for="cm-book-new-category-name">類別名稱<input id="cm-book-new-category-name" maxlength="40" placeholder="例如：教育、小說、心理"></label><label for="cm-book-new-category-color">挑選書背顏色<input id="cm-book-new-category-color" type="color" value="#087FAE" aria-label="選擇新類別書背顏色"></label></div><div id="cm-book-color-presets" class="cm-book-color-presets" role="group" aria-label="推薦類別顏色"></div></div></div><div class="field-grid cm-book-optional-fields"><div class="field wide"><label for="cm-book-author">作者（選填）</label><input id="cm-book-author" maxlength="160" placeholder="例如：James Clear，可留空"></div><div class="field wide"><label for="cm-book-publisher">出版社（選填）</label><input id="cm-book-publisher" maxlength="160" placeholder="例如：方智，可留空"></div></div><p class="cm-book-optional-hint">作者與出版社不會顯示在書背，點開書本才能看到。</p><div class="cm-book-preview-wrap"><div class="cm-book-preview-label">書背預覽</div><div class="cm-book-preview" id="cm-book-preview-spine"><span id="cm-book-preview-title">BOOK TITLE</span><small id="cm-book-preview-category">CATEGORY</small></div></div><div class="editor-actions"><button type="button" class="neutral-btn" data-close-modal>取消</button><button type="submit" class="primary-btn" id="cm-book-save">把它放上書架 ♡</button></div></form></div></section></div>
 
-<div class="overlay" id="cm-category-overlay" hidden><section class="modal modal-small cm-cat-modal" role="dialog" aria-modal="true" aria-labelledby="cm-cat-title"><div class="modal-header"><div class="modal-headline"><div><div class="modal-kicker">MARGINALIA · CATEGORIES</div><h2 class="modal-title" id="cm-cat-title">管理書籍類別</h2><p class="modal-description">修改類別名稱或書背顏色，書架上同類別的書會一起更新，並同步到 Google 試算表。</p></div><button class="modal-close" data-close-modal aria-label="關閉類別管理">✕</button></div></div><div class="modal-main"><form id="cm-cat-form" class="cm-cat-form" hidden><div class="cm-cat-editing">正在編輯：<strong id="cm-cat-old"></strong></div><div class="cm-cat-form-grid"><div class="cm-cat-fields"><div class="field"><label for="cm-cat-name">類別名稱</label><input id="cm-cat-name" maxlength="40" required autocomplete="off"></div><div class="field"><label for="cm-cat-color">書背顏色</label><div class="cm-cat-color-row"><input id="cm-cat-color" type="color" value="#1F6170" aria-label="選擇書背顏色"><span id="cm-cat-hex">#1F6170</span></div><div id="cm-cat-presets" class="cm-book-color-presets" role="group" aria-label="推薦顏色"></div></div></div><div class="cm-cat-preview-wrap" aria-hidden="true"><div class="cm-cat-preview" id="cm-cat-preview"><span class="cm-cat-preview-emblem">❦</span><span class="cm-cat-preview-title">書名<br>預覽</span><span class="cm-cat-preview-tag" id="cm-cat-preview-tag">類別</span></div></div></div><p class="cm-cat-note" id="cm-cat-note"></p><div class="editor-actions"><button type="button" class="neutral-btn" id="cm-cat-cancel">取消</button><button type="submit" class="primary-btn" id="cm-cat-save">儲存類別</button></div></form><div id="cm-cat-list" class="cm-cat-list" aria-live="polite"></div><p class="cm-cat-status" id="cm-cat-status" role="status" aria-live="polite"></p></div></section></div>
+<div class="overlay" id="cm-category-overlay" hidden><section class="modal modal-small cm-cat-modal" role="dialog" aria-modal="true" aria-labelledby="cm-cat-title"><div class="modal-header"><div class="modal-headline"><div><div class="modal-kicker">MARGINALIA · CATEGORIES</div><h2 class="modal-title" id="cm-cat-title">管理書籍類別</h2><p class="modal-description">修改類別名稱或書背顏色，書架上同類別的書會一起更新，並同步到 Supabase。</p></div><button class="modal-close" data-close-modal aria-label="關閉類別管理">✕</button></div></div><div class="modal-main"><form id="cm-cat-form" class="cm-cat-form" hidden><div class="cm-cat-editing">正在編輯：<strong id="cm-cat-old"></strong></div><div class="cm-cat-form-grid"><div class="cm-cat-fields"><div class="field"><label for="cm-cat-name">類別名稱</label><input id="cm-cat-name" maxlength="40" required autocomplete="off"></div><div class="field"><label for="cm-cat-color">書背顏色</label><div class="cm-cat-color-row"><input id="cm-cat-color" type="color" value="#1F6170" aria-label="選擇書背顏色"><span id="cm-cat-hex">#1F6170</span></div><div id="cm-cat-presets" class="cm-book-color-presets" role="group" aria-label="推薦顏色"></div></div></div><div class="cm-cat-preview-wrap" aria-hidden="true"><div class="cm-cat-preview" id="cm-cat-preview"><span class="cm-cat-preview-emblem">❦</span><span class="cm-cat-preview-title">書名<br>預覽</span><span class="cm-cat-preview-tag" id="cm-cat-preview-tag">類別</span></div></div></div><p class="cm-cat-note" id="cm-cat-note"></p><div class="editor-actions"><button type="button" class="neutral-btn" id="cm-cat-cancel">取消</button><button type="submit" class="primary-btn" id="cm-cat-save">儲存類別</button></div></form><div id="cm-cat-list" class="cm-cat-list" aria-live="polite"></div><p class="cm-cat-status" id="cm-cat-status" role="status" aria-live="polite"></p></div></section></div>
 
 <div class="overlay" id="cm-book-view-overlay" hidden><section class="modal cm-book-view-modal" role="dialog" aria-modal="true" aria-labelledby="cm-book-view-title"><div class="modal-header"><div class="modal-headline"><div><div class="modal-kicker">BOOKSHELF · CASA MARINA</div><h2 class="modal-title" id="cm-book-view-title">書本內容</h2><p class="modal-description" id="cm-book-view-meta">把想讀的故事，先留在這裡。</p></div><button class="modal-close" data-close-modal aria-label="關閉書本內容">✕</button></div></div><div class="modal-main"><div class="cm-book-view-layout"><div class="cm-book-view-art"><div class="am-book-cover" id="cm-book-view-spine"><div class="am-book-cover-top">CASA MARINA · BOOK NOTES</div><div class="am-book-cover-name" id="cm-book-view-spine-text">BOOK</div><div class="am-book-cover-foot" id="cm-book-view-spine-category">類別</div></div></div><div class="cm-book-view-copy"><div class="cm-book-detail-label" id="cm-book-view-category">未分類</div><p class="cm-book-view-text" id="cm-book-view-text"></p><div class="cm-book-metadata" id="cm-book-view-metadata" hidden><div id="cm-book-view-author-row" hidden><span>作者</span><strong id="cm-book-view-author"></strong></div><div id="cm-book-view-publisher-row" hidden><span>出版社</span><strong id="cm-book-view-publisher"></strong></div></div><div class="cm-book-view-dates" id="cm-book-view-dates"></div><div class="cm-book-detail-actions"><button type="button" class="primary-btn" id="cm-book-view-finish">✓ 收進已讀收藏</button><button type="button" class="primary-btn" id="cm-book-view-restore" hidden>↺ 放回待看書架</button><button type="button" class="neutral-btn" id="cm-book-view-edit">編輯書本</button><button type="button" class="neutral-btn" id="cm-book-view-delete">移除這本書</button></div></div></div></div></section></div>
 
@@ -2151,13 +2151,13 @@ transform:rotate(var(--am-book-tilt,0deg));transform-origin:center bottom;cursor
         <div class="modal-actions"><button type="button" class="primary-btn" id="project-add-trigger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>新增網址</button><button type="button" class="neutral-btn" id="export-data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/></svg>備份資料</button><button type="button" class="neutral-btn" id="import-data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17V5m-5 5 5-5 5 5M5 17v4h14v-4"/></svg>匯入備份</button><input type="file" id="import-file" accept=".json,application/json" hidden /></div>
       </div>
       <div class="modal-main" id="library-main">
-        <form id="project-form" class="project-editor" hidden><div class="editor-heading"><span id="project-editor-title">新增收藏網址</span><button type="button" class="icon-btn" id="project-editor-cancel" aria-label="取消編輯">✕</button></div><div class="field-grid"><div class="field"><label for="project-name">網站名稱 *</label><input id="project-name" name="name" maxlength="100" required placeholder="例：我的作品集"/></div><div class="field"><label for="project-url">網址 URL *</label><input id="project-url" name="url" type="text" inputmode="url" maxlength="2048" required placeholder="https://example.com"/></div><div class="field"><label for="project-category">分類標籤</label><input id="project-category" name="category" maxlength="40" list="project-categories" placeholder="例：網頁工具"/><datalist id="project-categories"><option value="網頁工具"></option><option value="AI 實驗"></option><option value="正式網站"></option></datalist></div><div class="field"><label for="project-description">一句話備註</label><input id="project-description" name="description" maxlength="200" placeholder="這個網站是做什麼的？"/></div></div><div class="form-hint">修改完成後按「儲存修改」，更新會保留原本的作品 ID，並依目前設定同步到 Google 試算表。網址支援 http:// 與 https://。</div><div class="editor-actions"><button type="button" class="neutral-btn" id="project-editor-cancel-secondary">取消</button><button type="submit" class="primary-btn" id="project-save-button">儲存作品</button></div></form>
+        <form id="project-form" class="project-editor" hidden><div class="editor-heading"><span id="project-editor-title">新增收藏網址</span><button type="button" class="icon-btn" id="project-editor-cancel" aria-label="取消編輯">✕</button></div><div class="field-grid"><div class="field"><label for="project-name">網站名稱 *</label><input id="project-name" name="name" maxlength="100" required placeholder="例：我的作品集"/></div><div class="field"><label for="project-url">網址 URL *</label><input id="project-url" name="url" type="text" inputmode="url" maxlength="2048" required placeholder="https://example.com"/></div><div class="field"><label for="project-category">分類標籤</label><input id="project-category" name="category" maxlength="40" list="project-categories" placeholder="例：網頁工具"/><datalist id="project-categories"><option value="網頁工具"></option><option value="AI 實驗"></option><option value="正式網站"></option></datalist></div><div class="field"><label for="project-description">一句話備註</label><input id="project-description" name="description" maxlength="200" placeholder="這個網站是做什麼的？"/></div></div><div class="form-hint">修改完成後按「儲存修改」，更新會保留原本的作品 ID，並自動同步到 Supabase。網址支援 http:// 與 https://。</div><div class="editor-actions"><button type="button" class="neutral-btn" id="project-editor-cancel-secondary">取消</button><button type="submit" class="primary-btn" id="project-save-button">儲存作品</button></div></form>
         <div class="search-row"><label class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="project-search" aria-label="搜尋作品" placeholder="搜尋網站名稱或備註…" /></label></div>
         <div class="tag-list" id="project-tags" aria-label="依分類篩選"></div>
         <div class="library-meta"><span id="library-result-count">共 0 個作品</span><span>點擊連結即可開啟新分頁 ↗</span></div>
         <div class="library-list" id="library-list"></div>
       </div>
-      <div class="modal-footer"><span id="library-storage-caption">☼ 自動儲存於此瀏覽器 · 可使用 Excel 備份</span><button type="button" class="neutral-btn" id="library-storage-open">▤ 試算表 / 備份設定</button></div>
+      <div class="modal-footer"><span id="library-storage-caption">☼ 自動儲存於此瀏覽器 · 可使用 Excel 備份</span><button type="button" class="neutral-btn" id="library-storage-open">▤ 資料管理 / 備份</button></div>
     </section>
   </div>
 
@@ -2264,25 +2264,25 @@ transform:rotate(var(--am-book-tilt,0deg));transform-origin:center bottom;cursor
   <div class="overlay" id="shortcut-overlay" hidden><section class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="shortcut-modal-title"><div class="modal-header"><div class="modal-headline"><div><div class="modal-kicker">把喜歡的日常，放在伸手可及的地方</div><h2 class="modal-title" id="shortcut-modal-title">管理常用捷徑</h2><p class="modal-description">常去的地方放在這裡，讓每天多一點從容。</p></div><button class="modal-close" data-close-modal aria-label="關閉視窗">✕</button></div></div><div class="modal-main"><form id="shortcut-form" class="simple-form"><div class="field-grid"><div class="field wide"><label for="shortcut-title">網站名稱 *</label><input required maxlength="60" id="shortcut-title" placeholder="例如：我的日常工具" /></div><div class="field wide"><label for="shortcut-url">網址 URL *</label><input required inputmode="url" maxlength="2048" id="shortcut-url" placeholder="https://example.com" /></div></div><div class="editor-actions"><button type="submit" class="primary-btn">+ 新增捷徑</button></div></form><div class="section-divider"></div><div class="events-head"><strong>目前的常用網站</strong></div><div id="shortcut-manage-list" class="events-list" style="max-height:220px"></div></div></section></div>
 
 
-  <!-- Excel import/export and optional native Google Sheets storage -->
+  <!-- Excel / JSON backups and Supabase sync status -->
   <div class="overlay" id="storage-overlay" hidden>
     <section class="modal storage-modal" role="dialog" aria-modal="true" aria-labelledby="storage-title">
-      <div class="modal-header"><div class="modal-headline"><div><div class="modal-kicker">讓每一份努力，都有安心的歸處</div><h2 class="modal-title" id="storage-title">試算表與資料管理</h2><p class="modal-description">Excel 檔案備份・Google 試算表雲端同步</p></div><button class="modal-close" data-close-modal aria-label="關閉資料管理視窗">✕</button></div></div>
+      <div class="modal-header"><div class="modal-headline"><div><div class="modal-kicker">讓每一份努力，都有安心的歸處</div><h2 class="modal-title" id="storage-title">資料管理與備份</h2><p class="modal-description">Excel 檔案備份・Supabase 雲端同步</p></div><button class="modal-close" data-close-modal aria-label="關閉資料管理視窗">✕</button></div></div>
       <div class="modal-main">
-        <div class="storage-alert" id="cloud-state" role="status">資料會先儲存在瀏覽器中，並自動嘗試同步 Google 試算表。</div>
+        <div class="storage-alert" id="cloud-state" role="status">資料會先儲存在瀏覽器中，並在登入後自動同步 Supabase。</div>
         <div class="storage-options">
           <section class="storage-option"><h3>▤ Excel .xlsx</h3><p>匯出作品庫、待辦與常用捷徑，並保留既有日程資料備份；也能匯入編輯後的 Excel。</p>
             <div class="option-actions"><button type="button" class="primary-btn" id="export-excel">↓ 下載 Excel</button><button type="button" class="neutral-btn" id="import-excel">↑ 匯入 Excel</button></div>
             <input id="excel-file" class="sr-only" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="選擇 Excel 試算表" />
             <div class="storage-note">提醒：Excel 匯入會覆蓋目前資料，系統會先詢問確認。</div>
           </section>
-          <section class="storage-option"><h3>☁ Google 試算表</h3><p id="cloud-details">網站會自動讀取並儲存到你已連接的 Google 試算表，不必登入或輸入密碼。請不要在公開同步的資料表儲存敏感內容。</p>
+          <section class="storage-option"><h3>☁ Supabase 雲端</h3><p id="cloud-details">登入後，網站會自動讀取並儲存到你的 Supabase 帳號，手機和電腦共用同一份資料。資料只有登入你的帳號才看得到。</p>
             <div class="option-actions" style="display:none"><button type="button" class="neutral-btn" id="cloud-load">↓ 載入雲端</button><button type="button" class="neutral-btn" id="cloud-upload">↑ 上傳本機</button><button type="button" class="primary-btn" id="cloud-save">↻ 立即同步</button></div>
             <div class="storage-note" id="cloud-updated">尚未連線</div>
           </section>
         </div>
-        <p class="storage-footnote">你也可以沿用原有 JSON 備份，適合搬移到新版 HTML。Excel 檔案是手動匯入／匯出，不會自動修改裝置上的原始 .xlsx 檔案；部署 Google 試算表後才有跨裝置自動儲存。</p>
-        <div class="storage-help"><button type="button" class="neutral-btn" id="storage-export-json">↓ JSON 備份</button><button type="button" class="neutral-btn" id="storage-import-json">↑ JSON 還原</button><a href="https://developers.google.com/apps-script/guides/web" target="_blank" rel="noopener noreferrer">了解 Apps Script 部署</a></div>
+        <p class="storage-footnote">你也可以沿用原有 JSON 備份，適合搬移到新版 HTML。Excel 檔案是手動匯入／匯出，不會自動修改裝置上的原始 .xlsx 檔案；跨裝置自動儲存由 Supabase 負責。</p>
+        <div class="storage-help"><button type="button" class="neutral-btn" id="storage-export-json">↓ JSON 備份</button><button type="button" class="neutral-btn" id="storage-import-json">↑ JSON 還原</button><a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer">開啟 Supabase 後台</a></div>
       </div>
     </section>
   </div>
@@ -2356,7 +2356,9 @@ window.CasaWorkbook = (() => {
         };
         return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.link}</svg>`;
       };
-      const DEFAULT_LINK = {id:'sample-daily-tool',name:'我的 Apps Script 工具',url:'https://script.google.com/macros/s/AKfycbxon9xGEnCW-6ruNQp_ct3pxw7GXsFyE_kXskfd0i0sYI7Rk8Zhi3rn5KYjYepAjz6S/exec'};
+      // v14.2: no built-in Apps Script shortcut. Only the id is kept so an old saved
+      // default link is still recognised as 'not user data' during first sync.
+      const DEFAULT_LINK = {id:'sample-daily-tool'};
       const STORAGE_KEY='casaMarina.dashboard.v1';
       const makeId=()=> typeof crypto!=='undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
       function normalizeUrl(raw){let input=String(raw||'').trim();if(!/^https?:\/\//i.test(input))input='https://'+input;try{const url=new URL(input);if(!['http:','https:'].includes(url.protocol)||!url.hostname)throw Error();return url.toString()}catch(e){throw new Error('請輸入有效的 http 或 https 網址');}}
@@ -2367,7 +2369,7 @@ window.CasaWorkbook = (() => {
         const projects=checkArray(input.projects??[],'作品').map(p=>{if(!p||!p.name||!p.url)return null;try{return {id:short(p.id,100)||makeId(),name:short(p.name,100),url:normalizeUrl(p.url),category:short(p.category,40)||'未分類',description:short(p.description,200),createdAt:Number(p.createdAt)||Date.now()}}catch(e){return null}}).filter(Boolean);
         const todos=checkArray(input.todos??[],'待辦').map(t=>t&&t.text?{id:short(t.id,100)||makeId(),text:short(t.text,180),done:t.done===true||t.done===1||String(t.done).toLowerCase()==='true',dueDate:/^\d{4}-\d{2}-\d{2}$/.test(String(t.dueDate||''))?String(t.dueDate):'',dueTime:/^([01]\d|2[0-3]):[0-5]\d$/.test(String(t.dueTime||''))?String(t.dueTime):''}:null).filter(Boolean);
         const events=checkArray(input.events??[],'日程').map(e=>e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)?{id:short(e.id,100)||makeId(),title:short(e.title,80),date:e.date}:null).filter(Boolean);
-        const quickLinks=checkArray(input.quickLinks??[DEFAULT_LINK],'捷徑').map(l=>{if(!l||!l.name||!l.url)return null;try{return{id:short(l.id,100)||makeId(),name:short(l.name,60),url:normalizeUrl(l.url)}}catch(e){return null}}).filter(Boolean);
+        const quickLinks=checkArray(input.quickLinks??[],'捷徑').map(l=>{if(!l||!l.name||!l.url)return null;try{return{id:short(l.id,100)||makeId(),name:short(l.name,60),url:normalizeUrl(l.url)}}catch(e){return null}}).filter(Boolean);
         return {projects,todos,events,quickLinks};
       }
       function loadData(){try{const raw=localStorage.getItem(STORAGE_KEY);return raw?normalizeData(JSON.parse(raw)):normalizeData({})}catch(err){console.warn('Unable to load browser data',err);return normalizeData({})}}
@@ -2569,7 +2571,7 @@ window.CasaWorkbook = (() => {
         if(!cloudEnabled||!cloudReady||cloudBusy||!cloudPending)return;
         cloudBusy=true;clearTimeout(cloudTimer);cloudTimer=null;
         try{
-          // Before every write, detect a manual edit in Google Sheets.
+          // Before every write, detect an edit made on another device.
           const latest=await cloudCall('getDashboardData');
           if(!applyRemote(latest))return;
           if(!cloudPending)return;
@@ -2599,7 +2601,7 @@ window.CasaWorkbook = (() => {
         finally{cloudBusy=false}
       }
       async function initialCloudLoad(){
-        $('#cloud-details').textContent='網站已切換 Supabase；Google 試算表不再自動雙向同步。';
+        $('#cloud-details').textContent='登入後，網站會自動讀取並儲存到你的 Supabase 帳號，手機和電腦共用同一份資料。';
         updateCloudStatus('正在連接 Supabase…');
         try{
           const latest=await cloudCall('getDashboardData');
@@ -2669,9 +2671,9 @@ async function poll(){if(reading||busy||document.hidden)return;reading=true;
    const signature=JSON.stringify(result);
    if(signature!==extraSignature){extras=result;extraSignature=signature;render();rememberExtras()}
    status('新功能已連接 Supabase · 自動更新');
- }catch(e){status('試算表暫時讀取失敗：'+e.message,true)}finally{reading=false}}
+ }catch(e){status('Supabase 暫時讀取失敗：'+e.message,true)}finally{reading=false}}
 async function write(collectionName,item,op='upsert'){
- // Serialize Google Sheets writes; never silently drop a second click.
+ // Serialize Supabase writes; never silently drop a second click.
  const previous=pendingExtraWrites;
  let release;
  pendingExtraWrites=new Promise(resolve=>{release=resolve});
@@ -2691,7 +2693,7 @@ async function write(collectionName,item,op='upsert'){
   if(idx>=0)rows[idx]=optimistic;else rows.push(optimistic);
   collections[collectionName]=rows;extras={...extras,collections};render();
  }
- status('已更新畫面，正在確認試算表儲存…');
+ status('已更新畫面，正在確認 Supabase 儲存…');
  try{
   await window.CasaDB.writeExtra(collectionName,item,op,expectedVersion);
   const next=await jsonp('extrasRead');
@@ -2716,7 +2718,7 @@ function renderWords(){
  $('#v9-words-list').innerHTML=words.length?words.map((w,i)=>{
   const p=progress.find(p=>String(p.wordId)===String(w.id));
   return `<article class="cm-word-sticky"><div class="cm-word-content"><div class="cm-word-count">WORD 0${i+1} · LITTLE WORD OF TODAY</div><div class="cm-word-title">${esc(w.word)}</div><div class="cm-word-meaning">${esc(w.meaning||'尚未填中文意思')}</div>${w.example?`<div class="cm-word-example">${esc(w.example)}</div>`:''}<div class="cm-word-buttons"><button type="button" data-known="${esc(w.id)}">${p?.known?'✓ 已學會':'○ 記住了'}</button><button type="button" data-fav="${esc(w.id)}">${p?.favorite?'★ 已收藏':'☆ 收藏'}</button></div></div><div class="cm-word-sounds"><button type="button" class="cm-word-audio" data-word-audio="${esc(w.id)}" aria-label="播放 ${esc(w.word)} 的英文發音">🔊 單字發音</button>${w.example?`<button type="button" class="cm-word-audio" data-example-audio="${esc(w.id)}" aria-label="朗讀 ${esc(w.word)} 的英文例句">▶ 例句朗讀</button>`:''}</div></article>`;
- }).join(''):'<p class="muted">Vocabulary 工作表還沒有可用的單字，請新增 word、meaning 和 example。</p>';
+ }).join(''):'<p class="muted">單字庫（Vocabulary）還沒有可用的單字，請在 Supabase 新增 word、meaning 和 example。</p>';
 }
 /* v10.4: speech with bounded states (no indefinite "playing" label).
    First use device English voice for sentences and words. A word additionally
@@ -2870,7 +2872,7 @@ function renderIdeaShelf(){
 }
 
 
-// v11.1: Books are local-first. Never discard a book just because GAS is slow or
+// v11.1: Books are local-first. Never discard a book just because the network is slow or
 // the editor is opened as file://. Pending changes are persisted until confirmed.
 const BOOKS_LOCAL_KEY='casa.mar.books.cache.v1';
 const BOOKS_QUEUE_KEY='casa.mar.books.queue.v1';
@@ -2928,7 +2930,7 @@ function bookCategorySyncStatus(){
  else el.textContent='';
 }
 function bookCategoryAbsorbRemote(rows){
- if(!Array.isArray(rows)){bookCategoryReady=false;bookCategoryError='GAS 尚未支援 BookCategories，請更新 Code.gs 與部署版本';bookCategorySyncStatus();return}
+ if(!Array.isArray(rows)){bookCategoryReady=false;bookCategoryError='Supabase 沒有回傳書籍類別資料，請按「檢查同步」重試';bookCategorySyncStatus();return}
  bookCategoryReady=true;bookCategoryError='';
  bookCategoryRemote=new Map(rows.map(x=>[String(x.id),x]));
  const pending=new Set(bookCategoryQueue.map(x=>String(x.id)));
@@ -3062,7 +3064,7 @@ async function bookCategoryFlush(){
    while(bookCategoryQueue.length){
      const job=bookCategoryQueue[0];
      const data=(await jsonp('extrasRead')).collections?.BookCategories;
-     if(!Array.isArray(data))throw Error('GAS 尚未支援 BookCategories');
+     if(!Array.isArray(data))throw Error('Supabase 沒有回傳書籍類別資料');
      const current=data.find(x=>String(x.id)===job.id);
      const version=String(current?._version||'');
      const already=!!current&&bookCategoryComparable(current)===bookCategoryComparable(job.item);
@@ -3095,12 +3097,12 @@ function bookSyncStatus(){
  el.classList.toggle('is-pending',bookQueue.length>0&&!bookSyncError);
  el.classList.toggle('is-error',!!bookSyncError);
  if(bookSyncError){el.textContent='⚠ '+bookSyncError+' · '+bookQueue.length+' 筆變更仍保留在此裝置。可按「檢查同步」重試。';return}
- if(bookSyncing){el.textContent='☁ 正在確認 Google 試算表 · '+bookQueue.length+' 筆待同步';return}
- if(bookQueue.length){el.textContent='◷ 已儲存在此裝置 · '+bookQueue.length+' 筆等待 Google 試算表同步';return}
- el.textContent=bookReady?'✓ 書籍已同步 Google 試算表':'書籍先保存在此裝置；連線成功後會同步 Google 試算表';
+ if(bookSyncing){el.textContent='☁ 正在同步 Supabase · '+bookQueue.length+' 筆待同步';return}
+ if(bookQueue.length){el.textContent='◷ 已儲存在此裝置 · '+bookQueue.length+' 筆等待 Supabase 同步';return}
+ el.textContent=bookReady?'✓ 書籍已同步 Supabase':'書籍先保存在此裝置；連線成功後會同步 Supabase';
 }
 function bookAbsorbRemote(rows){
- if(!Array.isArray(rows)){bookReady=false;bookSyncError='目前的 GAS 部署尚未提供 Books 資料，請更新部署版本';bookSyncStatus();return}
+ if(!Array.isArray(rows)){bookReady=false;bookSyncError='Supabase 沒有回傳書籍資料，請按「檢查同步」重試';bookSyncStatus();return}
  bookRemote=new Map(rows.map(x=>[String(x.id),x]));
  bookReady=true;
  const pending=new Set(bookQueue.map(x=>x.id));
@@ -3133,7 +3135,7 @@ function bookStage(item,op='upsert'){
 async function bookReadRemote(){
  const result=await jsonp('extrasRead');
  const rows=result?.collections?.Books;
- if(!Array.isArray(rows))throw Error('GAS 尚未支援 Books。請更新「管理部署作業」的版本');
+ if(!Array.isArray(rows))throw Error('Supabase 沒有回傳書籍資料');
  return rows;
 }
 async function bookFlush(){
@@ -3171,7 +3173,7 @@ async function bookFlush(){
 }
 async function bookRetry(){
  if(bookSyncing)return;
- try{const snapshot=await jsonp('extrasRead');bookCategoryAbsorbRemote(snapshot?.collections?.BookCategories);const rows=snapshot?.collections?.Books;if(!Array.isArray(rows))throw Error('GAS 尚未支援 Books');bookSyncError='';bookAbsorbRemote(rows);if(bookQueue.length)await bookFlush();if(bookCategoryQueue.length)await bookCategoryFlush()}
+ try{const snapshot=await jsonp('extrasRead');bookCategoryAbsorbRemote(snapshot?.collections?.BookCategories);const rows=snapshot?.collections?.Books;if(!Array.isArray(rows))throw Error('Supabase 沒有回傳書籍資料');bookSyncError='';bookAbsorbRemote(rows);if(bookQueue.length)await bookFlush();if(bookCategoryQueue.length)await bookCategoryFlush()}
  catch(e){bookReady=false;bookSyncError=String(e.message||e);bookSyncStatus()}
 }
 function bookIsCompleted(x){return x.completed===true||String(x.completed).toLowerCase()==='true'}
@@ -3196,7 +3198,7 @@ function bookInk(color){
 function bookPalette(x,index=0){
  const category=String(x?.category||'').trim()||'未分類';
  const saved=bookCategoryFind(category);
- // Refresh the pre-2026-12-02 palette visually; do not rewrite a user's Google Sheet.
+ // Refresh the pre-2026-12-02 palette visually; do not rewrite saved category rows.
  // Categories created after the redesign still honor their own selected color.
  const refreshed=bookCategoryFallbackColor(category);
  const created=Number(saved?.createdAt)||0;
@@ -3476,7 +3478,7 @@ function renderCountdown(){const items=collection('Countdowns').map(x=>({...x,da
  $('#v9-count-list').innerHTML=items.length?items.slice(0,8).map(x=>{const t=casaTheme(x.theme),count=String(x.days);
  return `<article class="cm-countdown-event" style="--count-bg:${t.bg};--count-top:${t.top};--count-ink:${t.ink};--count-soft:${t.soft}"><button type="button" class="cm-count-edit" data-count-edit="${esc(x.id)}" aria-label="編輯 ${esc(x.title)}" title="編輯日期、名稱和配色"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg></button><div class="cm-countdown-visual" aria-label="${esc(x.title)}，倒數 ${x.days} 天"><div class="cm-countdown-calendar"><div class="cm-countdown-binding"></div><div class="cm-countdown-number ${count.length>3?'many':''}">${count}</div><div class="cm-countdown-days">${x.days===0?'TODAY!':'DAYS TO GO'}</div></div><span class="cm-countdown-decoration" aria-hidden="true">${t.icon}</span></div><div class="cm-countdown-title" title="${esc(x.title)}">${esc(x.title)}</div><div class="cm-countdown-date" title="${esc(x.date)}${x.yearly?' · 每年重複':''}">${esc(x.date)}</div></article>`}).join(''):'<div class="cm-countdown-empty">還沒有倒數日。新增一個值得期待的小日子，再挑選喜歡的節慶配色吧。🍋</div>'}
 function renderHabits(){const habits=collection('Habits').filter(x=>x.active!==false&&String(x.active).toLowerCase()!=='false');const logs=collection('HabitLogs').filter(x=>x.date===today()&&x.done);
- $('#v9-habit-list').innerHTML=habits.length?habits.map(h=>{const done=logs.some(l=>String(l.habitId)===String(h.id));return `<div class="v9-item"><span style="flex:1">${esc(h.emoji||'🌱')} ${esc(h.name)} <small class="v9-faded">${(()=>{const n=new Set(collection('HabitLogs').filter(l=>String(l.habitId)===String(h.id)&&l.done).map(l=>l.date)).size;return (n>=30?'🌸':n>=10?'🌿':n>=3?'🌱':'🌰')+' 累積 '+n+' 天'})()}</small></span><button data-habit="${esc(h.id)}" aria-label="習慣打卡">${done?'✅ 已完成':'○ 打卡'}</button></div>`}).join(''):'<p class="muted">到 Habits 工作表新增想培養的習慣吧。</p>';
+ $('#v9-habit-list').innerHTML=habits.length?habits.map(h=>{const done=logs.some(l=>String(l.habitId)===String(h.id));return `<div class="v9-item"><span style="flex:1">${esc(h.emoji||'🌱')} ${esc(h.name)} <small class="v9-faded">${(()=>{const n=new Set(collection('HabitLogs').filter(l=>String(l.habitId)===String(h.id)&&l.done).map(l=>l.date)).size;return (n>=30?'🌸':n>=10?'🌿':n>=3?'🌱':'🌰')+' 累積 '+n+' 天'})()}</small></span><button data-habit="${esc(h.id)}" aria-label="習慣打卡">${done?'✅ 已完成':'○ 打卡'}</button></div>`}).join(''):'<p class="muted">在 Supabase 的 Habits 資料新增想培養的習慣吧。</p>';
  $('#v9-habit-progress').textContent=`今日已照顧 ${habits.filter(h=>logs.some(l=>String(l.habitId)===String(h.id))).length} / ${habits.length} 項習慣。`}
 const defaultQuotes=[
  ['願每一天，都有一點海的自由。','May every day bring a little freedom of the sea.'],
@@ -3544,7 +3546,7 @@ $('#cm-completion-form').addEventListener('submit',async e=>{
  const note=$('#cm-completion-note').value.slice(0,500),completedDate=$('#cm-completion-date').value;
  const btn=$('#cm-completion-submit');if(btn.disabled)return;
  btn.disabled=true;
- // Keep the UI responsive while GAS verifies the saved row.
+ // Keep the UI responsive while Supabase verifies the saved row.
  window.CasaIdeaDialog.openShelf();
  let ok=false;
  try{ok=await write('Ideas',{id:idea.id,completed:true,completedDate,completionNote:note})}
@@ -3553,7 +3555,7 @@ $('#cm-completion-form').addEventListener('submit',async e=>{
   // Reopen with user's unsaved input intact, rather than silently losing it.
   $('#cm-completion-note').value=note;$('#cm-completion-date').value=completedDate;
   window.CasaIdeaDialog.openCompletion();
-  status('收藏尚未寫入試算表，已保留心得與日期，請檢查連線後重試。',true);
+  status('收藏尚未寫入 Supabase，已保留心得與日期，請檢查連線後重試。',true);
  }
 });
 $('#v9-idea-form').addEventListener('submit',async e=>{
@@ -3566,7 +3568,7 @@ $('#v9-idea-form').addEventListener('submit',async e=>{
  saveBtn.disabled=true;
  const item={id:id(),text,category:$('#v9-idea-category').value.trim(),url,createdAt:Date.now(),deletedAt:''};
  window.CasaIdeaDialog.close();
- status('漂流瓶已加入畫面，正在背景儲存試算表…');
+ status('漂流瓶已加入畫面，正在背景儲存到 Supabase…');
  let ok=false;
  try{ok=await write('Ideas',item)}finally{saveBtn.disabled=false}
  if(ok){form.reset()}
@@ -3673,7 +3675,7 @@ requestAnimationFrame(()=>setTimeout(poll,180));
 </script>
 
 <script>
-/* Casa Marina v10.8 — Receivables with conservative GAS row-level sync. */
+/* Casa Marina v10.8 — Receivables with conservative row-level sync (Supabase). */
 (()=>{
  'use strict';
  const $=q=>document.querySelector(q);
@@ -3738,7 +3740,7 @@ requestAnimationFrame(()=>setTimeout(poll,180));
   loading=true;
   try{
    const result=await jsonp();const rows=result.collections?.Receivables;
-   if(!Array.isArray(rows))throw Error('GAS 尚未支援 Receivables，請更新 Code.gs 並重新部署');
+   if(!Array.isArray(rows))throw Error('Supabase 沒有回傳待收款資料');
    remote=new Map(rows.map(x=>[String(x.id),x]));
    connected=true;syncView(rows);
    say(queue.length?'已連線，等待同步 '+queue.length+' 筆修改':'已同步 Supabase · 手機、電腦共用');
