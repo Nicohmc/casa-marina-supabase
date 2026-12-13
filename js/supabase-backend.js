@@ -1,4 +1,5 @@
-/* Casa Marina v14: Supabase backend. No GAS calls. */
+/* Casa Marina v14: Supabase backend. No GAS calls.
+   v14.4: habit garden removed; Habits / HabitLogs are no longer read. */
 (()=>{
 'use strict';
 const PROJECT_URL='https://tpfcwabiltbagrsnscfp.supabase.co';
@@ -6,7 +7,7 @@ let client=null,user=null,readyResolver,bootError=null;
 let readyPromise=new Promise(resolve=>{readyResolver=resolve});
 const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const categories=['Books','BookCategories','Receivables','Ideas','Countdowns','Habits','HabitLogs','GentleQuotes','Vocabulary','WordProgress','DailyFocus','DailyWords'];
+const categories=['Books','BookCategories','Receivables','Ideas','Countdowns','GentleQuotes','Vocabulary','WordProgress','DailyFocus','DailyWords'];
 function say(t,bad=false){const el=$('cm-auth-status');if(el){el.textContent=t;el.style.color=bad?'#a74444':'#42766b'}}
 function loginScreen(){
  if($('cm-auth-screen'))return;
@@ -69,7 +70,7 @@ function dateOnly(value){
 }
 function normalizeLegacyPayload(sheet,payload){
  const data={...(payload||{})};
- if(['Countdowns','DailyWords','WordProgress','DailyFocus','HabitLogs','Events','Receivables'].includes(sheet)){
+ if(['Countdowns','DailyWords','WordProgress','DailyFocus','Events','Receivables'].includes(sheet)){
    if(typeof data.date==='string')data.date=dateOnly(data.date);
  }
  if(typeof data.completedDate==='string')data.completedDate=dateOnly(data.completedDate);

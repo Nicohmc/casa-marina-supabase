@@ -8,7 +8,7 @@
   <base target="_blank" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#F7F0E6" />
-  <meta name="casa-version" content="v14.3">
+  <meta name="casa-version" content="v14.4">
   <title>願每一天，都有一點海的自由。｜Casa Marina</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2042,7 +2042,7 @@ transform:rotate(var(--am-book-tilt,0deg));transform-origin:center bottom;cursor
       <button class="mobile-jump" type="button" data-jump="todos">✓ 待辦</button>
       <button class="mobile-jump" type="button" data-jump="links">↗ 捷徑</button>
       <button class="mobile-jump" type="button" data-open-library>✦ My WEB</button>
-      <button class="mobile-jump" type="button" data-v9-jump="v9-countdowns">♡ 倒數</button><button class="mobile-jump" type="button" data-v9-jump="v9-words">📖 拾字</button><button class="mobile-jump" type="button" data-v9-jump="cm-books">📚 書架</button><button class="mobile-jump" type="button" data-v9-jump="v9-ideas">💡 靈感</button><button class="mobile-jump" type="button" data-v9-jump="v9-garden">🌱 習慣</button>
+      <button class="mobile-jump" type="button" data-v9-jump="v9-countdowns">♡ 倒數</button><button class="mobile-jump" type="button" data-v9-jump="v9-words">📖 拾字</button><button class="mobile-jump" type="button" data-v9-jump="cm-books">📚 書架</button><button class="mobile-jump" type="button" data-v9-jump="v9-ideas">💡 靈感</button>
       <button class="mobile-jump" type="button" data-open-storage>▤ 資料管理</button>
     </nav>
     <div class="casa-unified-layout" aria-label="Casa Marina 生活儀表板">
@@ -2117,8 +2117,6 @@ transform:rotate(var(--am-book-tilt,0deg));transform-origin:center bottom;cursor
     <div class="cm-money-summary"><div><small>尚未入帳總額</small><div class="cm-money-total" id="cm-money-home-total">NT$ 0</div></div><small id="cm-money-home-count">0 筆待收</small></div>
     <button type="button" id="cm-money-open" class="cm-money-open">↗ 打開待收款紀錄</button>
   </section>
-  <section class="v9-card v9-garden" id="v9-garden"><div class="overline">11 / LITTLE THINGS GROW</div><h2>小小習慣花園 🌱</h2><p class="muted">每天澆一點水，生活就會慢慢開花。習慣資料存放在 Supabase（Habits）。</p>
-    <div id="v9-habit-list" class="v9-stack"></div><p class="muted" id="v9-habit-progress"></p></section>
 </section>
     </div>
 
@@ -3522,9 +3520,6 @@ function renderCountdown(){const items=collection('Countdowns').map(x=>({...x,da
  $('#v9-countdowns').classList.toggle('cm-count-many',items.length>4);
  $('#v9-count-list').innerHTML=items.length?items.slice(0,8).map(x=>{const t=casaTheme(x.theme),count=String(x.days);
  return `<article class="cm-countdown-event" style="--count-bg:${t.bg};--count-top:${t.top};--count-ink:${t.ink};--count-soft:${t.soft}"><button type="button" class="cm-count-edit" data-count-edit="${esc(x.id)}" aria-label="編輯 ${esc(x.title)}" title="編輯日期、名稱和配色"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg></button><div class="cm-countdown-visual" aria-label="${esc(x.title)}，倒數 ${x.days} 天"><div class="cm-countdown-calendar"><div class="cm-countdown-binding"></div><div class="cm-countdown-number ${count.length>3?'many':''}">${count}</div><div class="cm-countdown-days">${x.days===0?'TODAY!':'DAYS TO GO'}</div></div><span class="cm-countdown-decoration" aria-hidden="true">${t.icon}</span></div><div class="cm-countdown-title" title="${esc(x.title)}">${esc(x.title)}</div><div class="cm-countdown-date" title="${esc(x.date)}${x.yearly?' · 每年重複':''}">${esc(x.date)}</div></article>`}).join(''):'<div class="cm-countdown-empty">還沒有倒數日。新增一個值得期待的小日子，再挑選喜歡的節慶配色吧。🍋</div>'}
-function renderHabits(){const habits=collection('Habits').filter(x=>x.active!==false&&String(x.active).toLowerCase()!=='false');const logs=collection('HabitLogs').filter(x=>x.date===today()&&x.done);
- $('#v9-habit-list').innerHTML=habits.length?habits.map(h=>{const done=logs.some(l=>String(l.habitId)===String(h.id));return `<div class="v9-item"><span style="flex:1">${esc(h.emoji||'🌱')} ${esc(h.name)} <small class="v9-faded">${(()=>{const n=new Set(collection('HabitLogs').filter(l=>String(l.habitId)===String(h.id)&&l.done).map(l=>l.date)).size;return (n>=30?'🌸':n>=10?'🌿':n>=3?'🌱':'🌰')+' 累積 '+n+' 天'})()}</small></span><button data-habit="${esc(h.id)}" aria-label="習慣打卡">${done?'✅ 已完成':'○ 打卡'}</button></div>`}).join(''):'<p class="muted">在 Supabase 的 Habits 資料新增想培養的習慣吧。</p>';
- $('#v9-habit-progress').textContent=`今日已照顧 ${habits.filter(h=>logs.some(l=>String(l.habitId)===String(h.id))).length} / ${habits.length} 項習慣。`}
 const defaultQuotes=[
  ['願每一天，都有一點海的自由。','May every day bring a little freedom of the sea.'],
  ['把日子過成自己喜歡的模樣。','Shape your days into a life you love.'],
@@ -3546,7 +3541,7 @@ function renderQuote(){
  const pair=pool[((quoteOffset%pool.length)+pool.length)%pool.length];
  $('#v9-quote-line').textContent=pair[0];$('#v9-quote-en').textContent=pair[1];
 }
-function render(){renderWords();prefetchTodayPronunciations();renderIdeas();renderIdeaShelf();renderBooks();renderCountdown();renderHabits();renderQuote()}
+function render(){renderWords();prefetchTodayPronunciations();renderIdeas();renderIdeaShelf();renderBooks();renderCountdown();renderQuote()}
 $('#v9-words-list').onclick=async e=>{
  const audioButton=e.target.closest('[data-word-audio],[data-example-audio]');
  if(audioButton){const isExample=audioButton.hasAttribute('data-example-audio');const audioId=isExample?audioButton.dataset.exampleAudio:audioButton.dataset.wordAudio;const audioWord=collection('Vocabulary').find(w=>String(w.id)===String(audioId));if(audioWord)speakVocabulary(isExample?audioWord.example:audioWord.word,isExample?'example':'word');return}
@@ -3688,7 +3683,6 @@ $('#cm-book-view-delete').addEventListener('click',async()=>{const book=bookItem
 $('#cm-book-view-finish').addEventListener('click',async()=>{const book=bookItems().find(x=>String(x.id)===String(currentBookId));if(!book)return;window.CasaModal?.open('cm-book-archive-overlay');bookStage({id:book.id,completed:true,completedDate:today()})});
 $('#cm-book-view-restore').addEventListener('click',async()=>{const book=bookItems().find(x=>String(x.id)===String(currentBookId));if(!book||!confirm('要把這本書放回待看書架嗎？'))return;window.CasaModal?.open('cm-book-archive-overlay');bookStage({id:book.id,completed:false,completedDate:''})});
 
-$('#v9-habit-list').onclick=async e=>{const b=e.target.closest('[data-habit]');if(!b)return;const habitId=b.dataset.habit;const record=collection('HabitLogs').find(x=>String(x.habitId)===habitId&&x.date===today());await write('HabitLogs',{id:record?.id||'habitlog_'+today()+'_'+habitId,habitId,date:today(),done:!record?.done,deletedAt:''})};
 $('#v9-next-quote').onclick=()=>{quoteOffset++;renderQuote()};
 document.querySelectorAll('[data-v9-jump]').forEach(b=>b.addEventListener('click',()=>$('#'+b.dataset.v9Jump)?.scrollIntoView({behavior:'smooth',block:'start'})));
 
@@ -3712,7 +3706,7 @@ requestAnimationFrame(()=>setTimeout(poll,180));
  const root=document.querySelector('.casa-unified-layout');if(!root)return;
  const left=document.createElement('div');left.className='cm-second-left';
  const right=document.createElement('div');right.className='cm-second-right';
- [['projects-entry',left],['links-section',left],['v9-garden',left],['cm-money-card',left],['v9-ideas',right],['focus-section',right]].forEach(([id,host])=>{
+ [['projects-entry',left],['links-section',left],['cm-money-card',left],['v9-ideas',right],['focus-section',right]].forEach(([id,host])=>{
   const element=document.getElementById(id);if(element)host.appendChild(element);
  });
  root.append(left,right);
@@ -3874,7 +3868,7 @@ requestAnimationFrame(()=>setTimeout(poll,180));
 })();
 </script>
 
-<div id="cm-version-badge" aria-label="網站版本 v14.3" title="Casa Marina v14.3 · 2026-12-14">v14.3</div>
-<script>window.CASA_VERSION="v14.3";console.info("Casa Marina v14.3");</script>
+<div id="cm-version-badge" aria-label="網站版本 v14.4" title="Casa Marina v14.4 · 2026-12-14">v14.4</div>
+<script>window.CASA_VERSION="v14.4";console.info("Casa Marina v14.4");</script>
 </body>
 </html>
